@@ -10,6 +10,17 @@ It turns out a monitor doesn't need its buttons to be told what to do. Most moni
 
 So: Nubless, for monitors that have lost their nub.
 
+## Install
+
+Windows 10 or 11 only.
+
+1. Download `Nubless_<version>_x64-setup.exe` from the [latest release](https://github.com/wajenaqv/nubless/releases/latest).
+2. Run it. It installs for your user only, with no admin rights needed, and adds Nubless to the Start menu.
+
+The installer isn't code-signed, so Windows SmartScreen will say "Windows protected your PC". Click **More info**, then **Run anyway**. To remove Nubless, uninstall it from Windows' Installed apps like any other.
+
+Your monitor needs DDC/CI switched on, which it is on most monitors by default. Laptop screens, and some docks and adapters, don't pass it through.
+
 ## What's in it
 
 It talks to the monitor through Windows' own `dxva2.dll`. There are two programs:
