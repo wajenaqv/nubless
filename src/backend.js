@@ -67,8 +67,8 @@ const standIn = {
     await wait(220);
     const control = sample.find((s) => s.number === screenNumber).controls.find((c) => c.name === name);
     if (control.caution && !confirmed) throw `Changing ${control.title} needs a yes first.`;
-    // like the real LG: it takes a contrast change and keeps the old value
-    if (screenNumber === 2 && name === "contrast") return { value: control.value, kept: false };
+    // like the real LG in its current picture mode: it takes these changes and keeps the old values
+    if (screenNumber === 2 && ["contrast", "colour", "red", "green", "blue"].includes(name)) return { value: control.value, kept: false };
     control.value = value;
     return { value, kept: true };
   },

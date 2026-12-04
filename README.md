@@ -21,7 +21,11 @@ It talks to the monitor through Windows' own `dxva2.dll`. There are two programs
 
 - Sliders change the monitor while you drag; letting go is the change that is logged and can be taken back.
 - A change that could lock you out (input, power) makes the monitor ask first and say why.
-- After every change Nubless asks the monitor what it has now. If the monitor took the change but kept its old value, it says so ("I read your letter, but my contrast stays at 70.") and the setting is marked "this monitor ignores it".
+- After every change Nubless asks the monitor what it has now. If the monitor took the change but kept its old value, it says so ("I heard you, but my contrast stays at 70: something in my own menu, usually my picture mode, is locking it.") and the setting is marked "locked by the monitor for now".
+
+### When a monitor won't change a setting
+
+Monitors lock some settings while a picture mode is on. The LG FHD here takes brightness, sharpness and volume, but holds contrast, colour temperature and red/green/blue at their values, and it doesn't offer its picture mode over the cable, so Nubless can't unlock them. Set the monitor's picture mode to Custom (or User) in its own menu, or with the maker's app (LG's OnScreen Control, Samsung's Display Manager), and the locked settings will move.
 - "not tried on this monitor yet" marks a setting whose code comes from someone else's notes; the mark goes once the monitor has kept a change to it.
 - "read again" finds the monitors and reads everything afresh.
 
@@ -79,7 +83,7 @@ cargo test -p nubless-core
 ## Tested on
 
 - Samsung Odyssey G60SD over DisplayPort: brightness changes and reads back. Its own settings (mode, equalizer, eyesaver, colour tone) read values that fit the documented ranges; none of them has been written yet.
-- LG FHD over HDMI: brightness and sharpness change; contrast is accepted but ignored by the monitor.
+- LG FHD over HDMI: brightness, sharpness and volume change; contrast, colour temperature and red/green/blue are locked by its current picture mode.
 
 ## Layout
 

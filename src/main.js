@@ -155,7 +155,7 @@ function labelFor(screen, control) {
   const fill = () => {
     label.replaceChildren(control.title);
     if (control.hint) label.append(el("small", "", control.hint));
-    if (control.ignored) label.append(el("small", "caution", "this monitor ignores it"));
+    if (control.ignored) label.append(el("small", "caution", "locked by the monitor for now"));
     else if (!proven(screen, control)) label.append(el("small", "", "not tried on this monitor yet"));
   };
   fill();
@@ -312,7 +312,11 @@ function settle(screen, control, from, wanted, result, log) {
   control.value = result.value;
   control.ignored = !result.kept;
   if (!result.kept) {
-    say(`“I read your letter, but my ${control.title} stays at ${show(control, result.value)}.”`, true, screen.name);
+    // Monitors take the command and then keep their old value when something
+    // in their own menu locks the setting: usually the picture mode (Reader,
+    // Game, sRGB, HDR, energy saving), and red/green/blue only move with the
+    // colour on a "my own" setting. Say so, instead of a bare refusal.
+    say(`“I heard you, but my ${control.title} stays at ${show(control, result.value)}: something in my own menu, usually my picture mode, is locking it.”`, true, screen.name);
     return false;
   }
   if (control.unproven) localStorage.setItem(provenKey(screen, control), "1");
