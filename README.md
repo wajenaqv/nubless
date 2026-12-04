@@ -89,6 +89,8 @@ cargo build --release -p nubless-cli      target/release/nubless-cli.exe
 cargo test -p nubless-core
 ```
 
+The icon is drawn in `assets/icon.svg`. After changing it: `bun run tauri icon assets/icon.svg`, delete `src-tauri/icons/android` and `ios`, then `bun scripts/icon-ico.js` (Windows wants bitmaps up to 128 px in `icon.ico`, which `tauri icon` doesn't make), and `cargo clean -p nubless --release` so the next build embeds it.
+
 `bun run dev` alone opens the page in a browser with two sample monitors standing in for the real ones (`src/backend.js`).
 
 ## Tested on
