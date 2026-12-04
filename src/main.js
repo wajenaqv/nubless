@@ -343,7 +343,7 @@ function drawFooter() {
   const what = $("what");
   if (!what.textContent) {
     what.className = "what";
-    what.textContent = "No letters sent yet. Your monitors are as you found them.";
+    what.textContent = "Nothing changed yet. Your monitors are as you found them.";
   }
 }
 
