@@ -70,18 +70,23 @@ section { max-width: 780px; margin-bottom: 18px; padding: 12px 0 6px; border-top
 .opt[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--mark); font-style: italic; }
 .opts.busy { opacity: .5; pointer-events: none; }
 
-/* a question from the monitor, in its own voice */
-.ask { margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--warn); color: var(--warn); font-size: 16px; font-style: italic; }
-.ask cite { display: block; font-style: normal; font-size: 14px; margin-top: 4px; }
-.ask div { margin-top: 10px; display: flex; gap: 10px; font-style: normal; }
+/* asking before a change that could lock you out */
+.ask { margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--warn); color: var(--warn); font-size: 16px; }
+.ask div { margin-top: 10px; display: flex; gap: 10px; }
+
+/* a setting the monitor won't take over the cable: shown, not changeable */
+.row.fixed .opts, .row.fixed .track, .row.fixed output { opacity: .45; }
+.row.fixed .opt, .row.fixed .track input { cursor: default; pointer-events: none; }
+.row label .again { display: inline-block; margin-top: 2px; font-size: 13px; font-style: italic; color: var(--dim); border-bottom: 1px solid var(--line); }
+.row label .again:hover { color: var(--fg); border-color: var(--fg); }
 .btn { padding: 8px 16px; border: 1px solid currentColor; font-weight: 700; }
 .btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .ask .btn:hover { background: var(--warn); color: var(--bg); border-color: var(--warn); }
 .btn[disabled] { opacity: .35; pointer-events: none; }
 
 footer { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 8px 22px; border-top: 1px solid var(--line); background: var(--panel); flex: none; font-size: 15px; }
-/* the monitor's latest reply, signed with its name */
-footer .what { flex: 1; min-width: 0; color: var(--dim); font-style: italic; font-size: 16px; }
+/* what the last change did, with the monitor's name after it */
+footer .what { flex: 1; min-width: 0; color: var(--dim); font-size: 16px; }
 footer .what.said { color: var(--fg); }
 footer .what.wrong { color: var(--warn); }
 footer .what cite { font-style: normal; font-size: 14px; color: var(--dim); margin-left: 8px; }

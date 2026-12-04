@@ -69,6 +69,8 @@ const standIn = {
     if (control.caution && !confirmed) throw `Changing ${control.title} needs a yes first.`;
     // like the real LG in its current picture mode: it takes these changes and keeps the old values
     if (screenNumber === 2 && ["contrast", "colour", "red", "green", "blue"].includes(name)) return { value: control.value, kept: false };
+    // like the real Samsung G60SD: its firmware ignores writes to its own (unlisted) codes
+    if (screenNumber === 1 && ["equalizer", "mode", "colour", "eyesaver"].includes(name)) return { value: control.value, kept: false };
     control.value = value;
     return { value, kept: true };
   },

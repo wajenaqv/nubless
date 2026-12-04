@@ -44,6 +44,13 @@ function find(number, name) {
 const provenKey = (screen, control) => `nubless:proven:${screen.id}:${control.name}`;
 const proven = (screen, control) => !control.unproven || localStorage.getItem(provenKey(screen, control)) === "1";
 
+// Such a setting that the monitor refused (its firmware ignores writes to
+// codes it doesn't list; the Samsung G60SD's mode, tone, equalizer and eye
+// saver on this owner's unit) is shown read-only from then on, remembered
+// between runs, with "try again" to clear it.
+const refusedKey = (screen, control) => `nubless:refused:${screen.id}:${control.name}`;
+const refused = (screen, control) => control.unproven && localStorage.getItem(refusedKey(screen, control)) === "1";
+
 /** Find the monitors and read everything (a second or two). */
 async function read() {
   busy = true;
@@ -155,7 +162,15 @@ function labelFor(screen, control) {
   const fill = () => {
     label.replaceChildren(control.title);
     if (control.hint) label.append(el("small", "", control.hint));
-    if (control.ignored) label.append(el("small", "caution", "locked by the monitor for now"));
+    if (refused(screen, control)) {
+      label.append(el("small", "", "only the monitor's own menu can change this"));
+      const again = el("button", "again", "try again");
+      again.onclick = () => {
+        localStorage.removeItem(refusedKey(screen, control));
+        drawMain();
+      };
+      label.append(again);
+    } else if (control.ignored) label.append(el("small", "caution", "locked by the monitor for now"));
     else if (!proven(screen, control)) label.append(el("small", "", "not tried on this monitor yet"));
   };
   fill();
@@ -175,6 +190,8 @@ function rangeRow(screen, control) {
   input.max = control.max || 100;
   input.value = control.value;
   input.setAttribute("aria-label", control.title);
+  input.disabled = refused(screen, control);
+  if (input.disabled) row.classList.add("fixed");
   const out = el("output", "", control.value);
 
   const paint = (value) => {
@@ -233,9 +250,12 @@ function rangeRow(screen, control) {
 function choiceRow(screen, control) {
   const row = el("div", "row wide");
   const opts = el("div", "opts");
+  const fixed = refused(screen, control);
+  if (fixed) row.classList.add("fixed");
   for (const option of control.choices) {
     const b = el("button", "opt", pretty(option.name));
     b.setAttribute("aria-pressed", option.value === control.value);
+    b.disabled = fixed;
     b.dataset.control = control.name;
     b.dataset.value = option.value;
     b.onclick = async () => {
@@ -263,17 +283,17 @@ function redraw(name, value) {
   document.querySelector(`.opt[data-control="${name}"][data-value="${value}"]`)?.focus();
 }
 
-/** The monitor asks before a change that could lock you out. */
+/** Ask before a change that could lock you out. */
 function askBox(screen, control) {
   const box = el("div", "ask");
   const to = show(control, asking.value);
   const now = show(control, control.value);
   const why = control.caution.charAt(0).toUpperCase() + control.caution.slice(1);
   const question =
-    control.name === "input" ? `“Are you sure? If nothing is plugged into ${to} I will go dark, and you can't reach my buttons to bring me back.”`
-    : control.name === "power" ? `“Are you sure? If I switch ${to}, you may need my own power button to wake me.”`
-    : `“Are you sure you want my ${control.title} at ${to}? ${why}.”`;
-  box.append(question, el("cite", "", screen.name));
+    control.name === "input" ? `Switch ${screen.name} to ${to}? If nothing is plugged into ${to}, the screen goes dark, and without the monitor's buttons there may be no way back.`
+    : control.name === "power" ? `Switch ${screen.name} ${to}? You may need the monitor's own power button to turn it back on.`
+    : `Change ${control.title} on ${screen.name} to ${to}? ${why}.`;
+  box.append(question);
   const buttons = el("div");
   const switching = control.name === "input";
   const no = el("button", "btn", switching ? `stay on ${now}` : `keep ${now}`);
@@ -311,24 +331,34 @@ async function write(screen, control, value, { confirmed = false, log = true } =
 function settle(screen, control, from, wanted, result, log) {
   control.value = result.value;
   control.ignored = !result.kept;
+  const kept = show(control, result.value);
+  if (!result.kept && control.unproven && !proven(screen, control)) {
+    // A code from someone else's notes that this monitor has never taken:
+    // its firmware ignores it. Show it read-only from now on.
+    localStorage.setItem(refusedKey(screen, control), "1");
+    say(`${screen.name} doesn't take changes to ${control.title} over the cable; it stays at ${kept}. Only its own menu can change it.`, true);
+    drawMain();
+    return false;
+  }
   if (!result.kept) {
     // Monitors take the command and then keep their old value when something
     // in their own menu locks the setting: usually the picture mode (Reader,
     // Game, sRGB, HDR, energy saving), and red/green/blue only move with the
     // colour on a "my own" setting. Say so, instead of a bare refusal.
-    say(`“I heard you, but my ${control.title} stays at ${show(control, result.value)}: something in my own menu, usually my picture mode, is locking it.”`, true, screen.name);
+    say(`${screen.name} kept ${control.title} at ${kept}. Its own menu is locking it, usually its picture mode.`, true);
     return false;
   }
   if (control.unproven) localStorage.setItem(provenKey(screen, control), "1");
   if (wanted === from) return true;
   if (log) changes.push({ number: screen.number, screen: screen.name, name: control.name, title: control.title, from, to: wanted });
-  if (log) say(`“Done. My ${control.title} is ${show(control, wanted)} now; it was ${show(control, from)}.”`, false, screen.name);
+  if (log) say(`${cap(control.title)}: ${show(control, from)} → ${show(control, wanted)}`, false, screen.name);
   return true;
 }
 
-/** Put a line in the bottom bar; `wrong` colours it as a problem. `who` signs
-    it: a monitor's reply is in quotes and signed with its name; the app's own
-    messages (errors) are unsigned. */
+const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Put a line in the bottom bar; `wrong` colours it as a problem. `who`, when
+    given, names the monitor after it. */
 function say(text, wrong = false, who = "") {
   const what = $("what");
   what.replaceChildren(text);
@@ -355,7 +385,7 @@ $("undo").onclick = async () => {
   drawFooter();
   const ok = await write(found.screen, found.control, last.from, { confirmed: true, log: false });
   busy = false;
-  if (ok) say(`“As you wish. My ${last.title} is back to ${show(found.control, last.from)}.”`, false, last.screen);
+  if (ok) say(`${cap(last.title)} back to ${show(found.control, last.from)}`, false, last.screen);
   else changes.push(last);
   chosen = last.number;
   redraw(last.name, last.from);
@@ -380,7 +410,7 @@ $("back").onclick = async () => {
   busy = false;
   if (failed === 0) {
     changes.length = 0;
-    say("“As you were. Everything is how you found it.”", false, who.size === 1 ? [...who][0] : "your monitors");
+    say("Everything is back as you found it.", false, who.size === 1 ? [...who][0] : "");
   } else {
     say(`${failed} setting${failed > 1 ? "s" : ""} could not be put back.`, true);
   }

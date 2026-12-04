@@ -25,14 +25,15 @@ Your monitor needs DDC/CI switched on, which it is on most monitors by default. 
 
 It talks to the monitor through Windows' own `dxva2.dll`. There are two programs:
 
-- **Nubless** (`nubless.exe`): a window. Your screens on the left, drawn where they stand on your desk; the picked screen's settings in the middle; and at the bottom the monitor's reply to your last change, in its own voice ("Done. My brightness is 40 now; it was 50."), with "take that back" and "as you were".
+- **Nubless** (`nubless.exe`): a window. Your screens on the left, drawn where they stand on your desk; the picked screen's settings in the middle; and at the bottom what your last change did ("Brightness: 50 → 40"), with "take that back" and "as you were".
 - **nubless-cli** (`nubless-cli.exe`): the same from the command line.
 
 ## The window
 
 - Sliders change the monitor while you drag; letting go is the change that is logged and can be taken back.
 - A change that could lock you out (input, power) makes the monitor ask first and say why.
-- After every change Nubless asks the monitor what it has now. If the monitor took the change but kept its old value, it says so ("I heard you, but my contrast stays at 70: something in my own menu, usually my picture mode, is locking it.") and the setting is marked "locked by the monitor for now".
+- After every change Nubless asks the monitor what it has now. If the monitor took the change but kept its old value, Nubless says so ("LG FHD kept contrast at 70. Its own menu is locking it, usually its picture mode.") and marks the setting "locked by the monitor for now".
+- A setting from someone else's notes (see the Samsung below) that the monitor refuses is shown read-only from then on, marked "only the monitor's own menu can change this", with "try again" to clear that.
 
 ### When a monitor won't change a setting
 
@@ -95,7 +96,7 @@ The icon is drawn in `assets/icon.svg`. After changing it: `bun run tauri icon a
 
 ## Tested on
 
-- Samsung Odyssey G60SD over DisplayPort: brightness changes and reads back. Its own settings (mode, equalizer, eyesaver, colour tone) read values that fit the documented ranges; none of them has been written yet.
+- Samsung Odyssey G60SD over DisplayPort: brightness, contrast, sharpness and red/green/blue change. Its own settings (mode, equalizer, eye saver, colour tone) read correctly, but this unit's firmware refuses writes to them: it keeps the old value. odyssey-ctl's notes say some firmware versions ignore writes to codes the monitor doesn't list and others accept them; this one ignores them.
 - LG FHD over HDMI: brightness, sharpness and volume change; contrast, colour temperature and red/green/blue are locked by its current picture mode.
 
 ## Layout
