@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Dear Monitor: a monitor whose screen is an envelope, on ledger green.
+       Pale ink for the monitor, brass for the envelope's flap. -->
+  <rect width="512" height="512" rx="96" fill="#18201d"/>
+  <rect x="88" y="112" width="336" height="228" rx="18" fill="none" stroke="#e8ece4" stroke-width="22"/>
+  <path d="M 214 340 L 196 404 M 298 340 L 316 404 M 168 404 L 344 404" fill="none" stroke="#e8ece4" stroke-width="22" stroke-linecap="round"/>
+  <path d="M 128 154 L 256 254 L 384 154" fill="none" stroke="#d9b65c" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

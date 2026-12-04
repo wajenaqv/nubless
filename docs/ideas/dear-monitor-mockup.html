@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dear Monitor: mock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* A mock: nothing here talks to a monitor. Three ways to make the app feel
+   like its name, "Dear Monitor", all in the cool grey paper look.
+   A letter:  the whole page is a letter; the values are words you click.
+   B sheet:   the settings sheet as built, dressed as correspondence.
+   C replies: the sheet, with every letter and reply kept in a column. */
+:root {
+  --bg: #202225; --panel: #282a2e; --line: #42454b; --fg: #e9eaec; --dim: #989ca4;
+  --mark: #f0705a; --warn: #ffb37a;
+  --font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+/* Other dark papers to try; cool grey is the :root block above. */
+body[data-paper="midnight"] { --bg: #171b24; --panel: #1e2330; --line: #3a4257; --fg: #ece8dc; --dim: #949bb0; --mark: #e9b964; --warn: #ff9478; }
+body[data-paper="airmail"] { --bg: #1a1d27; --panel: #222633; --line: #3d4358; --fg: #edeef2; --dim: #969db2; --mark: #ff6b5e; --warn: #ffb37a; }
+body[data-paper="wax"] { --bg: #221e1c; --panel: #2b2623; --line: #4a423c; --fg: #efe7da; --dim: #a59a8c; --mark: #e0594a; --warn: #ffb86b; }
+body[data-paper="ledger"] { --bg: #18201d; --panel: #1f2925; --line: #3a4a43; --fg: #e8ece4; --dim: #93a199; --mark: #d9b65c; --warn: #ff9478; }
+/* airmail: the envelope's striped edge under the header */
+body[data-paper="airmail"] header { border-bottom-color: transparent; position: relative; }
+body[data-paper="airmail"] header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 6px;
+  background: repeating-linear-gradient(135deg, #e2524a 0 16px, transparent 16px 28px, #5b86e0 28px 44px, transparent 44px 56px); }
+/* the greeting and sign-off written by hand */
+body[data-hand="script"] .logo, body[data-hand="script"] main h1, body[data-hand="script"] .sign {
+  font-family: "Segoe Script", "Bradley Hand", "Lucida Handwriting", cursive; font-style: normal; font-weight: 400; }
+body[data-hand="script"] .logo { font-size: 23px; }
+body[data-hand="script"] main h1 { font-size: 26px; margin-bottom: 12px; }
+body[data-hand="script"] .sign { color: var(--fg); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+.mockbar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 8px 22px; background: #2a2a2a; color: #dddddd; font: 14px "Segoe UI", system-ui, sans-serif; }
+.mockbar b { color: #ffffff; }
+.mockbar button { padding: 4px 12px; border: 1px solid #666666; border-radius: 4px; color: #dddddd; }
+.mockbar button[aria-pressed="true"] { background: #ffffff; color: #000000; border-color: #ffffff; }
+.mockbar span:last-child { margin-left: auto; color: #aaaaaa; }
+
+header { display: flex; align-items: baseline; gap: 20px; height: 58px; padding: 12px 22px 0; border-bottom: 2px solid var(--fg); flex: none; }
+.logo { font-size: 27px; font-style: italic; font-weight: 700; }
+.status { color: var(--dim); font-size: 15px; font-style: italic; }
+
+.app { display: flex; flex: 1; min-height: 0; }
+nav { width: 300px; flex: none; padding: 22px; border-right: 1px solid var(--line); overflow: auto; }
+h2 { margin: 0 0 12px; font-size: 15px; font-weight: 400; color: var(--dim); font-variant: small-caps; letter-spacing: .12em; }
+.desk { position: relative; margin-bottom: 18px; }
+.screen { position: absolute; border: 1.5px solid var(--dim); background: var(--bg); color: var(--dim); font-size: 20px; font-weight: 700; display: grid; place-items: center; }
+.screen[aria-pressed="true"] { border-color: var(--fg); color: var(--fg); }
+.screen .lit { position: absolute; inset: 3px; background: var(--fg); pointer-events: none; }
+.screen span { position: relative; }
+.mon { display: block; width: 100%; text-align: left; padding: 12px 14px 12px 12px; border-top: 1px solid var(--line); }
+.mon b { display: block; font-size: 17px; }
+.mon small { color: var(--dim); font-size: 14px; }
+.mon[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--mark); }
+
+main { flex: 1; min-width: 0; overflow: auto; padding: 26px 34px 30px; }
+main h1 { margin: 0 0 4px; font-size: 30px; font-weight: 400; font-style: italic; }
+main .sub { color: var(--dim); font-size: 15px; margin: 0 0 22px; }
+section { max-width: 760px; margin-bottom: 18px; padding: 12px 0 6px; border-top: 1px solid var(--fg); }
+
+/* A: the letter */
+.letter { max-width: 660px; }
+.letter p { margin: 0 0 6px; font-size: 20px; line-height: 2; }
+.letter .val { color: var(--mark); border-bottom: 1px dotted var(--mark); padding: 0 2px; font-variant-numeric: tabular-nums; }
+.letter .val:hover, .letter .val[aria-expanded="true"] { border-bottom-style: solid; background: color-mix(in srgb, var(--mark) 12%, transparent); }
+.letter .editor { margin: 2px 0 14px; padding: 10px 14px 4px; border-left: 2px solid var(--mark); background: var(--panel); }
+.letter .sign { margin-top: 26px; font-style: italic; color: var(--dim); line-height: 1.5; }
+.letter .ps { margin-top: 18px; font-size: 15px; line-height: 1.5; color: var(--dim); font-style: italic; }
+
+.row { display: grid; grid-template-columns: 170px 1fr 52px; gap: 14px; align-items: center; min-height: 46px; margin-bottom: 8px; }
+.row.wide { grid-template-columns: 170px 1fr; align-items: start; }
+.row label small { display: block; color: var(--dim); font-size: 13px; line-height: 1.25; }
+.row label small.caution { color: var(--warn); }
+.row output { text-align: right; font-size: 22px; color: var(--mark); font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 34px; display: flex; align-items: center; }
+.track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.bar { position: relative; flex: 1; height: 2px; background: var(--line); }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 100%); background: var(--fg); }
+.bar b { position: absolute; top: 50%; left: calc(var(--p) * 100%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--fg); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.opt { padding: 6px 2px; margin-right: 14px; color: var(--dim); border-bottom: 2px solid transparent; }
+.opt:hover { color: var(--fg); border-color: var(--line); }
+.opt[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--mark); font-style: italic; }
+
+.ask { max-width: 660px; margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--warn); color: var(--warn); font-size: 16px; font-style: italic; }
+.ask cite { display: block; font-style: normal; font-size: 14px; margin-top: 4px; }
+.ask div { margin-top: 10px; display: flex; gap: 10px; font-style: normal; }
+.btn { padding: 8px 16px; border: 1px solid currentColor; font-weight: 700; }
+.btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.ask .btn:hover { background: var(--warn); color: var(--bg); border-color: var(--warn); }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+
+/* C: the correspondence column */
+aside { width: 300px; flex: none; padding: 22px; border-left: 1px solid var(--line); overflow: auto; display: none; }
+body[data-view="replies"] aside { display: block; }
+.note { padding: 10px 0 12px; border-top: 1px solid var(--line); font-size: 15px; }
+.note time { color: var(--dim); font-size: 13px; font-variant: small-caps; letter-spacing: .08em; }
+.note .sent { margin: 2px 0; }
+.note .answer { font-style: italic; color: var(--dim); }
+.note .answer.no { color: var(--warn); }
+.note button { margin-top: 4px; font-size: 14px; font-style: italic; color: var(--dim); border-bottom: 1px solid var(--line); }
+.note button:hover { color: var(--fg); border-color: var(--fg); }
+aside .none { color: var(--dim); font-style: italic; font-size: 15px; }
+
+/* the reply at the bottom, in the monitor's own voice */
+footer { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 10px 22px; border-top: 1px solid var(--line); background: var(--panel); flex: none; }
+.reply { flex: 1; min-width: 0; font-style: italic; font-size: 16px; color: var(--dim); }
+.reply.said { color: var(--fg); }
+.reply.no { color: var(--warn); }
+.reply cite { font-style: normal; font-size: 14px; color: var(--dim); margin-left: 8px; }
+</style>
+</head>
+<body data-view="letter">
+
+<div class="mockbar">
+  <b>mock</b> direction:
+  <button data-set="view" data-value="letter" aria-pressed="true">A the letter</button>
+  <button data-set="view" data-value="sheet" aria-pressed="false">B the sheet</button>
+  <button data-set="view" data-value="replies" aria-pressed="false">C sheet + letters kept</button>
+  &nbsp; paper:
+  <button data-set="paper" data-value="grey" aria-pressed="true">cool grey</button>
+  <button data-set="paper" data-value="midnight" aria-pressed="false">midnight</button>
+  <button data-set="paper" data-value="airmail" aria-pressed="false">airmail</button>
+  <button data-set="paper" data-value="wax" aria-pressed="false">wax seal</button>
+  <button data-set="paper" data-value="ledger" aria-pressed="false">ledger</button>
+  &nbsp; greeting:
+  <button data-set="hand" data-value="print" aria-pressed="true">typeset</button>
+  <button data-set="hand" data-value="script" aria-pressed="false">handwritten</button>
+  <span>nothing here touches a real monitor</span>
+</div>
+
+<header>
+  <div class="logo">Dear Monitor,</div>
+  <div class="status">two monitors are listening</div>
+</header>
+
+<div class="app">
+  <nav>
+    <h2>your screens</h2>
+    <div class="desk" id="desk"></div>
+    <div id="list"></div>
+  </nav>
+  <main id="main"></main>
+  <aside id="aside"></aside>
+</div>
+
+<footer>
+  <div class="reply" id="reply"></div>
+  <button class="btn" id="undo">take that back</button>
+  <button class="btn" id="back">as you were</button>
+</footer>
+
+<script>
+// What the two real monitors answered when read on 2026-12-04. `letter` is
+// the same settings written as sentences; {key} is a value you can click.
+const MONITORS = [
+  {
+    id: "samsung", name: "Samsung Odyssey G60SD", short: "G60SD", sub: "2560 × 1440 · displayport",
+    rect: { x: 0, y: 0, w: 2560, h: 1440 },
+    groups: [
+      { title: "picture", items: [
+        { key: "brightness", type: "range", max: 50, value: 50 },
+        { key: "contrast", type: "range", max: 50, value: 50 },
+        { key: "sharpness", type: "range", max: 20, value: 10 },
+        { key: "black equalizer", hint: "lifts the dark parts in games", type: "range", max: 10, value: 5 },
+      ] },
+      { title: "picture mode", items: [
+        { key: "mode", type: "choice", value: "entertain", options: ["entertain", "graphic", "eco", "game", "rpg", "rts", "fps", "sports", "original", "custom"] },
+      ] },
+      { title: "colour", items: [
+        { key: "tone", type: "choice", value: "standard", options: ["cool", "standard", "warm 1", "warm 2", "natural"] },
+        { key: "red", type: "range", max: 100, value: 50 },
+        { key: "green", type: "range", max: 100, value: 50 },
+        { key: "blue", type: "range", max: 100, value: 50 },
+      ] },
+      { title: "comfort", items: [
+        { key: "eye saver", hint: "less blue light", type: "choice", value: "off", options: ["off", "low", "high"] },
+      ] },
+      { title: "input", items: [
+        { key: "input", type: "choice", value: "displayport", options: ["displayport", "hdmi 1", "hdmi 2"], guard: true },
+      ] },
+    ],
+    letter: [
+      "Please keep your brightness at {brightness}, your contrast at {contrast} and your sharpness at {sharpness}. In dark games, lift the shadows to {black equalizer}.",
+      "Show the picture in {mode} mode and a {tone} tone, with red at {red}, green at {green} and blue at {blue}.",
+      "Leave the eye saver {eye saver}, and go on listening to {input}.",
+    ],
+    ps: "P.S. I know I can't ask you about adaptive sync, your lighting or OLED care yet.",
+  },
+  {
+    id: "lg", name: "LG FHD", short: "LG FHD", sub: "1080 × 1920 · hdmi 1",
+    rect: { x: 2560, y: -487, w: 1080, h: 1920 },
+    groups: [
+      { title: "picture", items: [
+        { key: "brightness", type: "range", max: 100, value: 100 },
+        { key: "contrast", type: "range", max: 100, value: 70, dead: true },
+        { key: "sharpness", type: "range", max: 100, value: 50 },
+      ] },
+      { title: "colour", items: [
+        { key: "temperature", type: "choice", value: "6500k", options: ["6500k", "7500k", "9300k", "my own"] },
+        { key: "red", type: "range", max: 100, value: 50 },
+        { key: "green", type: "range", max: 100, value: 50 },
+        { key: "blue", type: "range", max: 100, value: 50 },
+      ] },
+      { title: "sound", items: [
+        { key: "volume", type: "range", max: 255, value: 50 },
+        { key: "mute", type: "choice", value: "off", options: ["off", "on"] },
+      ] },
+      { title: "input", items: [
+        { key: "input", type: "choice", value: "hdmi 1", options: ["hdmi 1", "vga"], guard: true },
+      ] },
+    ],
+    letter: [
+      "Please keep your brightness at {brightness}, your contrast at {contrast} and your sharpness at {sharpness}.",
+      "Hold your colour at {temperature}, with red at {red}, green at {green} and blue at {blue}.",
+      "Play sound at {volume} with mute {mute}, and go on listening to {input}.",
+    ],
+    ps: "",
+  },
+];
+
+let view = "letter";
+let chosen = MONITORS[0];
+let open = null;                  // A: the value being edited (an item)
+let asking = null;                // an input change waiting for a yes
+const changes = [];               // { item, monitor, from, to, at, ignored }
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+};
+const itemOf = (monitor, key) => monitor.groups.flatMap((g) => g.items).find((i) => i.key === key);
+const clock = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+function drawNav() {
+  const left = Math.min(...MONITORS.map((m) => m.rect.x));
+  const top = Math.min(...MONITORS.map((m) => m.rect.y));
+  const right = Math.max(...MONITORS.map((m) => m.rect.x + m.rect.w));
+  const scale = 256 / (right - left);
+  const bottom = Math.max(...MONITORS.map((m) => m.rect.y + m.rect.h));
+  const desk = $("desk");
+  desk.replaceChildren();
+  desk.style.height = (bottom - top) * scale + "px";
+  const list = $("list");
+  list.replaceChildren();
+  MONITORS.forEach((m, i) => {
+    const on = m === chosen;
+    const screen = el("button", "screen");
+    screen.setAttribute("aria-pressed", on);
+    screen.setAttribute("aria-label", m.name);
+    screen.style.cssText = `left:${(m.rect.x - left) * scale}px;top:${(m.rect.y - top) * scale}px;width:${m.rect.w * scale}px;height:${m.rect.h * scale}px`;
+    const b = itemOf(m, "brightness");
+    const lit = el("i", "lit");
+    lit.style.opacity = 0.04 + 0.2 * (b.value / b.max);
+    screen.append(lit, el("span", "", String(i + 1)));
+    screen.onclick = () => choose(m);
+    desk.append(screen);
+    const row = el("button", "mon");
+    row.setAttribute("aria-pressed", on);
+    row.append(el("b", "", m.name), el("small", "", m.sub));
+    row.onclick = () => choose(m);
+    list.append(row);
+  });
+}
+
+function choose(m) {
+  chosen = m;
+  open = null;
+  asking = null;
+  drawAll();
+}
+
+function drawAll() {
+  drawNav();
+  drawMain();
+  drawAside();
+  drawReply();
+}
+
+function drawMain() {
+  const main = $("main");
+  main.replaceChildren(el("h1", "", `Dear ${chosen.name},`));
+  if (view === "letter") drawLetter(main);
+  else drawSheet(main);
+}
+
+/* A: sentences with the values as words to click */
+function drawLetter(main) {
+  const letter = el("div", "letter");
+  for (const sentence of chosen.letter) {
+    const p = el("p");
+    const here = [];
+    for (const part of sentence.split(/(\{[^}]+\})/)) {
+      const key = part.startsWith("{") ? part.slice(1, -1) : null;
+      if (!key) { p.append(part); continue; }
+      const item = itemOf(chosen, key);
+      here.push(item);
+      const b = el("button", "val", String(item.value));
+      b.setAttribute("aria-expanded", open === item);
+      b.title = "change " + key;
+      b.onclick = () => { open = open === item ? null : item; asking = null; drawMain(); };
+      p.append(b);
+    }
+    letter.append(p);
+    if (here.includes(open)) {
+      const editor = el("div", "editor");
+      editor.append(open.type === "range" ? rangeRow(open) : choiceRow(open));
+      letter.append(editor);
+      if (asking && asking.item === open) letter.append(askBox());
+    }
+  }
+  letter.append(el("p", "sign", "Yours,"), el("p", "sign", "the desk"));
+  letter.lastChild.style.marginTop = "0";
+  if (chosen.ps) letter.append(el("p", "ps", chosen.ps));
+  main.append(letter);
+}
+
+/* B and C: the settings sheet */
+function drawSheet(main) {
+  main.append(el("div", "sub", chosen.sub));
+  for (const group of chosen.groups) {
+    const section = el("section");
+    section.append(el("h2", "", group.title));
+    for (const item of group.items) {
+      section.append(item.type === "range" ? rangeRow(item) : choiceRow(item));
+      if (asking && asking.item === item) section.append(askBox());
+    }
+    main.append(section);
+  }
+}
+
+function labelFor(item) {
+  const label = el("label", "", item.key);
+  if (item.hint) label.append(el("small", "", item.hint));
+  if (item.ignored) label.append(el("small", "caution", "it won't change this"));
+  return label;
+}
+
+function rangeRow(item) {
+  const row = el("div", "row");
+  const track = el("div", "track");
+  const bar = el("span", "bar");
+  bar.append(el("i"), el("b"));
+  const input = el("input");
+  input.type = "range";
+  input.min = 0;
+  input.max = item.max;
+  input.value = item.value;
+  input.setAttribute("aria-label", item.key);
+  const out = el("output", "", item.value);
+  const paint = (value) => { track.style.setProperty("--p", value / item.max); out.textContent = value; };
+  paint(item.value);
+  input.oninput = () => paint(Number(input.value));
+  input.onchange = () => { const to = Number(input.value); if (to !== item.value) set(item, to); };
+  track.append(bar, input);
+  row.append(labelFor(item), track, out);
+  return row;
+}
+
+function choiceRow(item) {
+  const row = el("div", "row wide");
+  const opts = el("div", "opts");
+  for (const option of item.options) {
+    const b = el("button", "opt", option);
+    b.setAttribute("aria-pressed", option === item.value);
+    b.onclick = () => {
+      if (option === item.value) return;
+      if (item.guard) { asking = { item, to: option }; drawMain(); }
+      else set(item, option);
+    };
+    opts.append(b);
+  }
+  row.append(labelFor(item), opts);
+  return row;
+}
+
+function askBox() {
+  const box = el("div", "ask");
+  box.append(`“Are you sure? If nothing is plugged into ${asking.to} I will go dark, and you can't reach my buttons to bring me back.”`);
+  box.append(el("cite", "", `${chosen.name}`));
+  const buttons = el("div");
+  const no = el("button", "btn", "stay on " + asking.item.value);
+  const yes = el("button", "btn", "switch anyway");
+  no.onclick = () => { asking = null; drawMain(); };
+  yes.onclick = () => { const a = asking; asking = null; set(a.item, a.to); };
+  buttons.append(no, yes);
+  box.append(buttons);
+  return box;
+}
+
+let last = null;                  // what the bottom bar says: { text, who, no }
+
+function set(item, to) {
+  const from = item.value;
+  // like the real LG: it takes a contrast change and keeps the old value
+  if (item.dead) {
+    item.ignored = true;
+    changes.push({ item, monitor: chosen, from, to, at: clock(), ignored: true });
+    last = { text: `“I read your letter, but my ${item.key} stays at ${from}.”`, who: chosen.name, no: true };
+  } else {
+    item.value = to;
+    changes.push({ item, monitor: chosen, from, to, at: clock() });
+    last = { text: `“Done. My ${item.key} is ${to} now; it was ${from}.”`, who: chosen.name };
+  }
+  drawAll();
+}
+
+function takeBack(change) {
+  changes.splice(changes.indexOf(change), 1);
+  if (!change.ignored) change.item.value = change.from;
+  chosen = change.monitor;
+  last = change.ignored ? null : { text: `“As you wish. My ${change.item.key} is back to ${change.from}.”`, who: change.monitor.name };
+  drawAll();
+}
+
+const undoable = () => changes.filter((c) => !c.ignored);
+
+function drawReply() {
+  const reply = $("reply");
+  reply.replaceChildren();
+  if (last) {
+    reply.className = "reply " + (last.no ? "no" : "said");
+    reply.append(last.text, el("cite", "", last.who));
+  } else {
+    reply.className = "reply";
+    reply.textContent = "No letters sent yet. Your monitors are as you found them.";
+  }
+  $("undo").disabled = undoable().length === 0;
+  $("back").disabled = undoable().length === 0;
+}
+
+/* C: every letter and its reply */
+function drawAside() {
+  const aside = $("aside");
+  aside.replaceChildren(el("h2", "", "letters"));
+  if (changes.length === 0) {
+    aside.append(el("div", "none", "Nothing sent yet."));
+    return;
+  }
+  for (const c of [...changes].reverse()) {
+    const note = el("div", "note");
+    note.append(el("time", "", `${c.at} · to ${c.monitor.short}`));
+    note.append(el("div", "sent", `${c.item.key}: ${c.from} → ${c.to}`));
+    note.append(el("div", "answer" + (c.ignored ? " no" : ""), c.ignored ? `“My ${c.item.key} stays at ${c.from}.”` : "“Done.”"));
+    if (!c.ignored) {
+      const b = el("button", "", "take this back");
+      b.onclick = () => takeBack(c);
+      note.append(b);
+    }
+    aside.append(note);
+  }
+}
+
+$("undo").onclick = () => { const c = undoable().pop(); if (c) takeBack(c); };
+$("back").onclick = () => {
+  for (const c of [...changes].reverse()) if (!c.ignored) c.item.value = c.from;
+  changes.length = 0;
+  last = { text: "“As you were. Everything is how you found it.”", who: "both monitors" };
+  drawAll();
+};
+
+for (const b of document.querySelectorAll(".mockbar button")) {
+  b.onclick = () => {
+    const set = b.dataset.set;            // view, paper or hand
+    document.body.dataset[set] = b.dataset.value;
+    if (set === "view") {
+      view = b.dataset.value;
+      open = null;
+      asking = null;
+    }
+    for (const other of document.querySelectorAll(`.mockbar button[data-set="${set}"]`)) other.setAttribute("aria-pressed", other === b);
+    drawAll();
+  };
+}
+
+drawAll();
+</script>
+</body>
+</html>

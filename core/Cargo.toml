@@ -1,0 +1,8 @@
+[package]
+name = "nubless-core"
+version = "0.1.0"
+edition = "2024"
+description = "Find monitors and change their settings over DDC/CI"
+license = "MIT"
+
+# No dependencies: the few Windows functions it needs are declared by hand in src/ddc.rs.

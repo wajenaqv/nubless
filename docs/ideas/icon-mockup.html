@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nubless: icon mock</title>
+<style>
+/* Icon ideas for Nubless, each at app size, taskbar size and the 16 px a
+   title bar uses, on dark and light backgrounds. Ledger colours only. */
+:root { --bg: #18201d; --panel: #1f2925; --line: #3a4a43; --fg: #e8ece4; --dim: #93a199; --mark: #d9b65c; }
+body { margin: 0; padding: 28px 34px 60px; background: var(--bg); color: var(--fg); font: 16px/1.45 Georgia, serif; }
+h1 { margin: 0 0 4px; font-size: 28px; font-weight: 400; }
+p.sub { margin: 0 0 26px; color: var(--dim); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
+.card { border-top: 1px solid var(--fg); padding-top: 12px; }
+.card h2 { margin: 0; font-size: 19px; font-weight: 400; }
+.card h2 b { color: var(--mark); font-weight: 400; margin-right: 6px; }
+.card p { margin: 2px 0 12px; color: var(--dim); font-size: 15px; min-height: 44px; }
+.sizes { display: flex; align-items: flex-end; gap: 16px; }
+.light { display: flex; align-items: flex-end; gap: 12px; padding: 10px 12px; background: #e9ece9; border-radius: 4px; }
+.sizes svg { display: block; }
+</style>
+</head>
+<body>
+<h1>Nubless icons</h1>
+<p class="sub">Each at 128, 48, 32 and 16 px, then on a light taskbar. Brass is the one colour mark, as in the app.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const BG = "#18201d", INK = "#e8ece4", BRASS = "#d9b65c", DIM = "#93a199";
+const plate = `<rect width="512" height="512" rx="96" fill="${BG}"/>`;
+const monitor = (y = 0) => `
+  <rect x="76" y="${110 + y}" width="360" height="236" rx="18" fill="none" stroke="${INK}" stroke-width="24"/>
+  <path d="M 216 ${346 + y} L 200 ${404 + y} M 296 ${346 + y} L 312 ${404 + y} M 170 ${404 + y} L 342 ${404 + y}" fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round"/>`;
+
+const ICONS = [
+  {
+    name: "ghost nub", note: "What you have now: a dashed ring under the bezel where the nub was.",
+    svg: plate + monitor() + `<circle cx="372" cy="380" r="24" fill="none" stroke="${BRASS}" stroke-width="14" stroke-dasharray="12.6 12.6"/>`,
+  },
+  {
+    name: "the empty socket", note: "The back of the monitor, close up: the round socket with nothing in it. Bold at any size.",
+    svg: plate + `<circle cx="256" cy="256" r="150" fill="none" stroke="${INK}" stroke-width="26"/>
+      <circle cx="256" cy="256" r="74" fill="none" stroke="${BRASS}" stroke-width="22" stroke-dasharray="29 29"/>
+      <path d="M 256 106 v 40 M 256 366 v 40 M 106 256 h 40 M 366 256 h 40" stroke="${INK}" stroke-width="22" stroke-linecap="round"/>`,
+  },
+  {
+    name: "snapped stick", note: "The joystick from the side, broken off at the stem; the cap lies beside it.",
+    svg: plate + `<path d="M 116 396 H 396" stroke="${INK}" stroke-width="26" stroke-linecap="round"/>
+      <path d="M 226 396 V 300 L 246 284 L 262 304 L 286 288 V 396" fill="none" stroke="${INK}" stroke-width="24" stroke-linejoin="round"/>
+      <ellipse cx="330" cy="168" rx="70" ry="44" transform="rotate(-24 330 168)" fill="none" stroke="${BRASS}" stroke-width="24"/>
+      <path d="M 300 236 L 286 262" stroke="${BRASS}" stroke-width="20" stroke-linecap="round"/>`,
+  },
+  {
+    name: "monitor + slider", note: "A monitor showing one setting: the app's own slider, brass thumb.",
+    svg: plate + monitor() + `<path d="M 136 228 H 376" stroke="${DIM}" stroke-width="18" stroke-linecap="round"/>
+      <path d="M 136 228 H 290" stroke="${INK}" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="290" cy="228" r="34" fill="${BRASS}"/>`,
+  },
+  {
+    name: "the knob that replaced it", note: "A monitor with a big brass dial beside it, the nub's replacement.",
+    svg: plate + `<rect x="56" y="120" width="290" height="200" rx="16" fill="none" stroke="${INK}" stroke-width="24"/>
+      <path d="M 178 320 L 166 380 M 224 320 L 236 380 M 140 380 L 262 380" fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round"/>
+      <circle cx="380" cy="340" r="78" fill="${BRASS}"/>
+      <path d="M 380 340 L 420 286" stroke="${BG}" stroke-width="22" stroke-linecap="round"/>`,
+  },
+  {
+    name: "N, missing its dot", note: "A serif N with a dashed circle where a nub would sit at its foot. A wordmark more than a picture.",
+    svg: plate + `<text x="226" y="372" text-anchor="middle" font-family="Georgia, serif" font-size="330" fill="${INK}">N</text>
+      <circle cx="396" cy="352" r="34" fill="none" stroke="${BRASS}" stroke-width="18" stroke-dasharray="17.8 17.8"/>`,
+  },
+  {
+    name: "settings down the cable", note: "A plug with its cable curling into a slider: the way Nubless really talks to the monitor.",
+    svg: plate + `<rect x="190" y="70" width="132" height="110" rx="14" fill="none" stroke="${INK}" stroke-width="24"/>
+      <path d="M 226 70 V 40 M 286 70 V 40" stroke="${INK}" stroke-width="22" stroke-linecap="round"/>
+      <path d="M 256 180 V 250 C 256 320 120 300 120 380 H 392" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/>
+      <circle cx="300" cy="380" r="36" fill="${BRASS}"/>`,
+  },
+  {
+    name: "back of the monitor", note: "The monitor from behind: the stand, and a dashed ring low on the right where the nub was.",
+    svg: plate + `<path d="M 86 120 H 426 V 330 Q 426 350 406 350 H 106 Q 86 350 86 330 Z" fill="${INK}" opacity=".14"/>
+      <rect x="86" y="120" width="340" height="230" rx="20" fill="none" stroke="${INK}" stroke-width="24"/>
+      <rect x="196" y="176" width="120" height="100" rx="12" fill="none" stroke="${DIM}" stroke-width="16"/>
+      <path d="M 236 350 V 404 M 276 350 V 404 M 176 410 H 336" stroke="${INK}" stroke-width="24" stroke-linecap="round"/>
+      <circle cx="366" cy="300" r="26" fill="none" stroke="${BRASS}" stroke-width="16" stroke-dasharray="13.6 13.6"/>`,
+  },
+];
+
+const draw = (svg, size) => `<svg width="${size}" height="${size}" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`;
+const grid = document.getElementById("grid");
+ICONS.forEach((icon, i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `<h2><b>${String.fromCharCode(65 + i)}</b>${icon.name}</h2><p>${icon.note}</p>
+    <div class="sizes">${[128, 48, 32, 16].map((s) => draw(icon.svg, s)).join("")}
+      <div class="light">${[32, 16].map((s) => draw(icon.svg, s)).join("")}</div></div>`;
+  grid.append(card);
+});
+</script>
+</body>
+</html>

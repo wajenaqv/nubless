@@ -1,0 +1,90 @@
+/* Nubless's look: a settings sheet with the monitor's replies at the bottom
+   ("B, the sheet" on "ledger" paper, typeset, picked from
+   docs/ideas/dear-monitor-mockup.html). Serif type, thin rules,
+   no boxes, one brass for numbers and marks. Colours live in this block only. */
+:root {
+  --bg: #18201d;
+  --panel: #1f2925;
+  --line: #3a4a43;
+  --fg: #e8ece4;
+  --dim: #93a199;
+  --mark: #d9b65c;
+  --warn: #ff9478;
+  --font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); display: flex; flex-direction: column; user-select: none; cursor: default; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 1px dashed var(--fg); outline-offset: 3px; }
+
+header { display: flex; align-items: center; gap: 20px; height: 54px; padding: 0 22px; border-bottom: 2px solid var(--fg); flex: none; }
+.logo { font-size: 26px; font-style: italic; font-weight: 700; }
+.status { color: var(--dim); font-size: 15px; font-style: italic; flex: 1; }
+.link { color: var(--dim); font-size: 15px; font-style: italic; border-bottom: 1px solid var(--line); }
+.link:hover { color: var(--fg); border-color: var(--fg); }
+
+.app { display: flex; flex: 1; min-height: 0; }
+nav { width: 320px; flex: none; padding: 22px; border-right: 1px solid var(--line); overflow: auto; }
+h2 { margin: 0 0 12px; font-size: 15px; font-weight: 400; color: var(--dim); font-variant: small-caps; letter-spacing: .12em; }
+
+/* the screens, drawn where they stand on the desk */
+.desk { position: relative; margin-bottom: 18px; }
+.screen { position: absolute; border: 1.5px solid var(--dim); background: var(--bg); color: var(--dim); font-size: 20px; font-weight: 700; display: grid; place-items: center; }
+.screen[aria-pressed="true"] { border-color: var(--fg); color: var(--fg); }
+/* lit by the monitor's brightness */
+.screen .lit { position: absolute; inset: 3px; background: var(--fg); pointer-events: none; }
+.screen span { position: relative; }
+
+.mon { display: block; width: 100%; text-align: left; padding: 12px 14px 12px 12px; border-top: 1px solid var(--line); }
+.mon b { display: block; font-size: 17px; }
+.mon small { color: var(--dim); font-size: 14px; }
+.mon[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--mark); }
+
+main { flex: 1; min-width: 0; overflow: auto; padding: 22px 30px 30px; }
+main h1 { margin: 0; font-size: 30px; font-weight: 400; }
+main .sub { color: var(--dim); font-size: 15px; margin: 2px 0 22px; }
+main .empty { max-width: 560px; color: var(--dim); }
+section { max-width: 780px; margin-bottom: 18px; padding: 12px 0 6px; border-top: 1px solid var(--fg); }
+
+.row { display: grid; grid-template-columns: 170px 1fr 52px; gap: 14px; align-items: center; min-height: 46px; margin-bottom: 8px; }
+.row.wide { grid-template-columns: 170px 1fr; align-items: start; }
+.row label small { display: block; color: var(--dim); font-size: 13px; line-height: 1.25; }
+.row label small.caution { color: var(--warn); }
+.row output { text-align: right; font-size: 22px; color: var(--mark); font-variant-numeric: tabular-nums; }
+
+/* a slider: the real control is an invisible range input over the drawing.
+   --p is its value as a share, 0 to 1, set by the script. */
+.track { position: relative; height: 34px; display: flex; align-items: center; }
+.track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.track:focus-within { outline: 1px dashed var(--fg); outline-offset: 3px; }
+.bar { position: relative; flex: 1; height: 2px; background: var(--line); }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 100%); background: var(--fg); }
+.bar b { position: absolute; top: 50%; left: calc(var(--p) * 100%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--fg); }
+
+/* choices: words, the picked one in italics over a coral rule */
+.opts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.opt { padding: 6px 2px; margin-right: 14px; color: var(--dim); border-bottom: 2px solid transparent; }
+.opt:hover { color: var(--fg); border-color: var(--line); }
+.opt[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--mark); font-style: italic; }
+.opts.busy { opacity: .5; pointer-events: none; }
+
+/* a question from the monitor, in its own voice */
+.ask { margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--warn); color: var(--warn); font-size: 16px; font-style: italic; }
+.ask cite { display: block; font-style: normal; font-size: 14px; margin-top: 4px; }
+.ask div { margin-top: 10px; display: flex; gap: 10px; font-style: normal; }
+.btn { padding: 8px 16px; border: 1px solid currentColor; font-weight: 700; }
+.btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.ask .btn:hover { background: var(--warn); color: var(--bg); border-color: var(--warn); }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+
+footer { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 8px 22px; border-top: 1px solid var(--line); background: var(--panel); flex: none; font-size: 15px; }
+/* the monitor's latest reply, signed with its name */
+footer .what { flex: 1; min-width: 0; color: var(--dim); font-style: italic; font-size: 16px; }
+footer .what.said { color: var(--fg); }
+footer .what.wrong { color: var(--warn); }
+footer .what cite { font-style: normal; font-size: 14px; color: var(--dim); margin-left: 8px; }
+
+/* scrollbars in the sheet's own greys */
+* { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }

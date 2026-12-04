@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- a knob in the app's own look: dark grey sheet, pale ink, one coral mark.
+       The arc is the knob's 270 degree travel; the mark points at about two thirds. -->
+  <rect width="512" height="512" rx="96" fill="#202225"/>
+  <path d="M 143 369 A 160 160 0 1 1 369 369" fill="none" stroke="#e9eaec" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="96" fill="none" stroke="#e9eaec" stroke-width="14"/>
+  <line x1="256" y1="256" x2="316" y2="186" stroke="#f0705a" stroke-width="26" stroke-linecap="round"/>
+</svg>

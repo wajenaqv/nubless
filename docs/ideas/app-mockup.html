@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>knob: app mock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* A mock: nothing here talks to a monitor. Three looks on the same layout,
+   switched by data-look on <body>. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+body[data-look="terminal"] {
+  --bg: #000000; --panel: #050806; --line: #1d3328; --fg: #33ff99; --dim: #4d8f6e;
+  --accent: #7dffc0; --on: #33ff99; --on-ink: #000000; --warn: #ffb347; --glow: 51, 255, 153;
+  --font: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; --radius: 0px;
+  font-variant-ligatures: none;
+}
+body[data-look="menu"] {
+  --bg: #0a0c0f; --panel: #14171c; --line: #262b33; --fg: #e9ecf1; --dim: #8a93a1;
+  --accent: #ffffff; --on: #35d0ff; --on-ink: #001018; --warn: #ffb347; --glow: 53, 208, 255;
+  --font: "Segoe UI", system-ui, sans-serif; --radius: 3px;
+}
+body[data-look="soft"] {
+  --bg: #121316; --panel: #1b1d22; --line: #2a2d34; --fg: #f1f1f4; --dim: #9a9ca6;
+  --accent: #ffffff; --on: #b9a2ff; --on-ink: #14101f; --warn: #ffb86b; --glow: 185, 162, 255;
+  --font: "Segoe UI", system-ui, sans-serif; --radius: 14px;
+}
+
+/* the strip that is only part of the mock */
+.mockbar { display: flex; gap: 14px; align-items: center; padding: 8px 22px; background: #2a2a2a; color: #dddddd; font: 14px "Segoe UI", system-ui, sans-serif; }
+.mockbar b { color: #ffffff; }
+.mockbar button { padding: 4px 12px; border: 1px solid #666666; border-radius: 4px; color: #dddddd; }
+.mockbar button[aria-pressed="true"] { background: #ffffff; color: #000000; border-color: #ffffff; }
+.mockbar span:last-child { margin-left: auto; color: #aaaaaa; }
+
+header { display: flex; align-items: center; gap: 20px; height: 54px; padding: 0 22px; border-bottom: 1px solid var(--line); flex: none; }
+.logo { font-size: 22px; font-weight: 700; color: var(--accent); }
+body[data-look="terminal"] .logo { text-shadow: 0 0 10px rgba(var(--glow), .5); }
+.status { color: var(--dim); font-size: 15px; }
+.status i { font-style: normal; color: var(--on); }
+
+.app { display: flex; flex: 1; min-height: 0; }
+nav { width: 320px; flex: none; padding: 22px; border-right: 1px solid var(--line); overflow: auto; }
+nav h2, main h2 { margin: 0 0 12px; font-size: 14px; font-weight: 400; color: var(--dim); }
+body[data-look="terminal"] nav h2::before, body[data-look="terminal"] main h2::before { content: "> "; }
+
+/* the screens, drawn where they stand on the desk */
+.desk { position: relative; margin-bottom: 18px; }
+.screen { position: absolute; border: 2px solid var(--line); border-radius: min(var(--radius), 5px); background: var(--panel); color: var(--dim); font-size: 20px; font-weight: 700; display: grid; place-items: center; }
+.screen[aria-pressed="true"] { border-color: var(--on); color: var(--on); }
+body[data-look="terminal"] .screen[aria-pressed="true"] { box-shadow: 0 0 14px rgba(var(--glow), .35); }
+.screen .lit { position: absolute; inset: 3px; background: var(--on); border-radius: inherit; pointer-events: none; }
+.screen span { position: relative; }
+
+.mon { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+.mon b { display: block; font-size: 17px; color: var(--fg); }
+.mon small { color: var(--dim); font-size: 14px; }
+.mon[aria-pressed="true"] { border-color: var(--on); }
+body[data-look="soft"] .mon { background: var(--panel); border-color: transparent; }
+body[data-look="soft"] .mon[aria-pressed="true"] { border-color: var(--on); }
+body[data-look="terminal"] .mon[aria-pressed="true"] b::before { content: "● "; color: var(--on); text-shadow: 0 0 8px rgba(var(--glow), .6); }
+body[data-look="terminal"] .mon:not([aria-pressed="true"]) b::before { content: "○ "; color: var(--dim); }
+
+main { flex: 1; min-width: 0; overflow: auto; padding: 22px 30px 30px; }
+main h1 { margin: 0; font-size: 24px; color: var(--accent); }
+main .sub { color: var(--dim); font-size: 15px; margin: 2px 0 22px; }
+section { max-width: 780px; margin-bottom: 14px; padding: 16px 18px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+body[data-look="soft"] section { background: var(--panel); border-color: transparent; }
+body[data-look="menu"] section { background: var(--panel); }
+
+.row { display: grid; grid-template-columns: 170px 1fr 52px; gap: 14px; align-items: center; min-height: 46px; margin-bottom: 8px; }
+.row.wide { grid-template-columns: 170px 1fr; align-items: start; }
+.row label { font-size: 16px; }
+.row label small { display: block; color: var(--dim); font-size: 13px; line-height: 1.25; }
+.row output { text-align: right; font-size: 18px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* a slider: the real control is an invisible range input over the drawing */
+.track { position: relative; height: 34px; display: flex; align-items: center; }
+.track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.track:focus-within { outline: 1px dashed var(--on); outline-offset: 3px; }
+.chars { display: none; font-size: 19px; letter-spacing: 0; white-space: pre; color: var(--on); }
+.chars u { text-decoration: none; color: var(--dim); opacity: .4; text-shadow: none; }
+.bar { position: relative; flex: 1; height: 6px; background: var(--line); border-radius: 99px; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--on); border-radius: inherit; }
+.bar b { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--accent); display: none; }
+body[data-look="terminal"] .track { width: max-content; }
+body[data-look="terminal"] .chars { display: block; text-shadow: 0 0 8px rgba(var(--glow), .35); }
+body[data-look="terminal"] .bar { display: none; }
+body[data-look="menu"] .bar { height: 10px; border-radius: 0; }
+body[data-look="soft"] .bar b { display: block; }
+
+/* choices */
+.opts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.opt { padding: 8px 14px; min-width: 64px; text-align: center; border: 1px solid var(--line); border-radius: var(--radius); color: var(--dim); }
+.opt:hover { color: var(--fg); border-color: var(--dim); }
+.opt[aria-pressed="true"] { background: var(--on); border-color: var(--on); color: var(--on-ink); font-weight: 700; }
+body[data-look="soft"] .opt { border-radius: 99px; background: var(--bg); border-color: transparent; }
+body[data-look="soft"] .opt[aria-pressed="true"] { background: var(--on); }
+body[data-look="menu"] .opt[aria-pressed="true"] { background: none; color: var(--accent); border-color: var(--on); box-shadow: inset 4px 0 0 var(--on); }
+
+.caution { color: var(--warn); font-size: 14px; }
+.ask { margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--warn); border-radius: var(--radius); color: var(--warn); font-size: 15px; }
+.ask div { margin-top: 10px; display: flex; gap: 10px; }
+.btn { padding: 8px 16px; border: 1px solid currentColor; border-radius: var(--radius); font-weight: 700; }
+.btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.ask .btn:hover { background: var(--warn); color: #000000; border-color: var(--warn); }
+.cant { max-width: 780px; color: var(--dim); font-size: 14px; padding: 4px 2px; }
+
+footer { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 8px 22px; border-top: 1px solid var(--line); background: var(--panel); flex: none; font-size: 15px; }
+footer .what { flex: 1; min-width: 0; color: var(--dim); }
+footer .what b { color: var(--fg); font-weight: 400; }
+footer .btn[disabled] { opacity: .35; pointer-events: none; }
+</style>
+</head>
+<body data-look="terminal">
+
+<div class="mockbar">
+  <b>mock</b> look:
+  <button data-look="terminal" aria-pressed="true">A terminal</button>
+  <button data-look="menu" aria-pressed="false">B monitor menu</button>
+  <button data-look="soft" aria-pressed="false">C soft</button>
+  <span>nothing here touches a real monitor</span>
+</div>
+
+<header>
+  <div class="logo">knob</div>
+  <div class="status" id="status"><i>●</i> 2 monitors answering</div>
+</header>
+
+<div class="app">
+  <nav>
+    <h2>your screens</h2>
+    <div class="desk" id="desk"></div>
+    <div id="list"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<footer>
+  <div class="what" id="what"></div>
+  <button class="btn" id="undo">undo last</button>
+  <button class="btn" id="back">put everything back</button>
+</footer>
+
+<script>
+// What the two real monitors answered when read on 2026-12-04.
+const MONITORS = [
+  {
+    id: "samsung", name: "Samsung Odyssey G60SD", sub: "2560 × 1440 · DisplayPort",
+    rect: { x: 0, y: 0, w: 2560, h: 1440 },
+    groups: [
+      { title: "picture", items: [
+        { key: "brightness", type: "range", max: 50, value: 50 },
+        { key: "contrast", type: "range", max: 50, value: 50 },
+        { key: "sharpness", type: "range", max: 20, value: 10 },
+        { key: "black equalizer", hint: "lifts the dark parts in games", type: "range", max: 10, value: 5 },
+      ] },
+      { title: "picture mode", items: [
+        { key: "mode", type: "choice", value: "entertain", options: ["entertain", "graphic", "eco", "game", "rpg", "rts", "fps", "sports", "original", "custom"] },
+      ] },
+      { title: "colour", items: [
+        { key: "tone", type: "choice", value: "standard", options: ["cool", "standard", "warm 1", "warm 2", "natural"] },
+        { key: "red", type: "range", max: 100, value: 50 },
+        { key: "green", type: "range", max: 100, value: 50 },
+        { key: "blue", type: "range", max: 100, value: 50 },
+      ] },
+      { title: "comfort", items: [
+        { key: "eye saver", hint: "less blue light", type: "choice", value: "off", options: ["off", "low", "high"] },
+      ] },
+      { title: "input", items: [
+        { key: "input", type: "choice", value: "displayport", options: ["displayport", "hdmi 1", "hdmi 2"], guard: true },
+      ] },
+    ],
+    cant: "Not reachable from the desktop yet: adaptive sync, the lighting, the aim point, OLED care, HDR.",
+  },
+  {
+    id: "lg", name: "LG FHD", sub: "1080 × 1920 · HDMI",
+    rect: { x: 2560, y: -487, w: 1080, h: 1920 },
+    groups: [
+      { title: "picture", items: [
+        { key: "brightness", type: "range", max: 100, value: 100 },
+        { key: "contrast", hint: "this monitor ignores it", type: "range", max: 100, value: 70, dead: true },
+        { key: "sharpness", type: "range", max: 100, value: 50 },
+      ] },
+      { title: "colour", items: [
+        { key: "temperature", type: "choice", value: "6500k", options: ["6500k", "7500k", "9300k", "my own"] },
+        { key: "red", type: "range", max: 100, value: 50 },
+        { key: "green", type: "range", max: 100, value: 50 },
+        { key: "blue", type: "range", max: 100, value: 50 },
+      ] },
+      { title: "sound", items: [
+        { key: "volume", type: "range", max: 255, value: 50 },
+        { key: "mute", type: "choice", value: "off", options: ["off", "on"] },
+      ] },
+      { title: "input", items: [
+        { key: "input", type: "choice", value: "hdmi 1", options: ["hdmi 1", "vga"], guard: true },
+      ] },
+    ],
+    cant: "",
+  },
+];
+
+const CELLS = 30;                 // characters in a terminal slider
+let chosen = MONITORS[0];
+let asking = null;                // an input change waiting for a yes
+const changes = [];               // { item, monitor, from, to }
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+};
+
+function drawNav() {
+  // the screens at their real places, scaled to the column
+  const left = Math.min(...MONITORS.map((m) => m.rect.x));
+  const top = Math.min(...MONITORS.map((m) => m.rect.y));
+  const right = Math.max(...MONITORS.map((m) => m.rect.x + m.rect.w));
+  const bottom = Math.max(...MONITORS.map((m) => m.rect.y + m.rect.h));
+  const scale = 276 / (right - left);
+  const desk = $("desk");
+  desk.replaceChildren();
+  desk.style.height = (bottom - top) * scale + "px";
+  const list = $("list");
+  list.replaceChildren();
+
+  MONITORS.forEach((m, i) => {
+    const on = m === chosen;
+    const screen = el("button", "screen");
+    screen.setAttribute("aria-pressed", on);
+    screen.setAttribute("aria-label", m.name);
+    screen.style.cssText = `left:${(m.rect.x - left) * scale}px;top:${(m.rect.y - top) * scale}px;width:${m.rect.w * scale}px;height:${m.rect.h * scale}px`;
+    // the tile is lit by the monitor's brightness
+    const b = m.groups[0].items[0];
+    const lit = el("i", "lit");
+    lit.style.opacity = 0.04 + 0.22 * (b.value / b.max);
+    screen.append(lit, el("span", "", String(i + 1)));
+    screen.onclick = () => choose(m);
+    desk.append(screen);
+
+    const row = el("button", "mon");
+    row.setAttribute("aria-pressed", on);
+    row.append(el("b", "", m.name), el("small", "", m.sub));
+    row.onclick = () => choose(m);
+    list.append(row);
+  });
+}
+
+function choose(m) {
+  chosen = m;
+  asking = null;
+  drawNav();
+  drawMain();
+}
+
+function drawMain() {
+  const main = $("main");
+  main.replaceChildren(el("h1", "", chosen.name), el("div", "sub", chosen.sub));
+  for (const group of chosen.groups) {
+    const section = el("section");
+    section.append(el("h2", "", group.title));
+    for (const item of group.items) {
+      section.append(item.type === "range" ? rangeRow(item) : choiceRow(item));
+      if (asking && asking.item === item) section.append(askBox());
+    }
+    main.append(section);
+  }
+  if (chosen.cant) main.append(el("div", "cant", chosen.cant));
+}
+
+function labelFor(item) {
+  const label = el("label", "", item.key);
+  if (item.hint) label.append(el("small", item.dead ? "caution" : "", item.hint));
+  return label;
+}
+
+function rangeRow(item) {
+  const row = el("div", "row");
+  const track = el("div", "track");
+  const chars = el("span", "chars");
+  const bar = el("span", "bar");
+  const fill = el("i");
+  const thumb = el("b");
+  bar.append(fill, thumb);
+  const input = el("input");
+  input.type = "range";
+  input.min = 0;
+  input.max = item.max;
+  input.value = item.value;
+  input.setAttribute("aria-label", item.key);
+  const out = el("output", "", item.value);
+
+  const paint = (value) => {
+    const share = value / item.max;
+    const full = Math.round(share * CELLS);
+    chars.replaceChildren("█".repeat(full), el("u", "", "░".repeat(CELLS - full)));
+    fill.style.width = share * 100 + "%";
+    thumb.style.left = share * 100 + "%";
+    out.textContent = value;
+  };
+  paint(item.value);
+
+  input.oninput = () => paint(Number(input.value));
+  // one change per let-go, like the real thing would confirm with the monitor
+  input.onchange = () => {
+    const to = Number(input.value);
+    if (to !== item.value) set(item, to);
+  };
+  track.append(chars, bar, input);
+  row.append(labelFor(item), track, out);
+  return row;
+}
+
+function choiceRow(item) {
+  const row = el("div", "row wide");
+  const opts = el("div", "opts");
+  for (const option of item.options) {
+    const b = el("button", "opt", option);
+    b.setAttribute("aria-pressed", option === item.value);
+    b.onclick = () => {
+      if (option === item.value) return;
+      if (item.guard) {
+        asking = { item, to: option };
+        drawMain();
+      } else {
+        set(item, option);
+      }
+    };
+    opts.append(b);
+  }
+  row.append(labelFor(item), opts);
+  return row;
+}
+
+function askBox() {
+  const box = el("div", "ask");
+  box.append(`Switch ${chosen.name} to ${asking.to}? If nothing is plugged in there the screen can go black, and with the buttons broken there may be no way back.`);
+  const buttons = el("div");
+  const no = el("button", "btn", "keep " + asking.item.value);
+  const yes = el("button", "btn", "switch anyway");
+  no.onclick = () => { asking = null; drawMain(); };
+  yes.onclick = () => { const a = asking; asking = null; set(a.item, a.to); };
+  buttons.append(no, yes);
+  box.append(buttons);
+  return box;
+}
+
+function set(item, to, quiet) {
+  const from = item.value;
+  item.value = to;
+  if (!quiet) changes.push({ item, monitor: chosen, from, to });
+  drawNav();
+  drawMain();
+  drawFooter(quiet ? null : `${chosen.name}: ${item.key} ${from} → ${to}, confirmed by the monitor`);
+}
+
+function drawFooter(said) {
+  const what = $("what");
+  what.replaceChildren();
+  if (said) {
+    what.append(el("b", "", said));
+  } else if (changes.length === 0) {
+    what.textContent = "Nothing changed since you opened knob.";
+  } else {
+    const last = changes[changes.length - 1];
+    what.textContent = `${changes.length} change${changes.length > 1 ? "s" : ""} since you opened knob. Last: ${last.item.key} ${last.from} → ${last.to}.`;
+  }
+  $("undo").disabled = changes.length === 0;
+  $("back").disabled = changes.length === 0;
+}
+
+$("undo").onclick = () => {
+  const last = changes.pop();
+  if (!last) return;
+  chosen = last.monitor;
+  set(last.item, last.from, true);
+  drawFooter(`Undone: ${last.item.key} back to ${last.from}.`);
+};
+$("back").onclick = () => {
+  const count = changes.length;
+  while (changes.length) {
+    const c = changes.pop();
+    c.item.value = c.from;
+  }
+  drawNav();
+  drawMain();
+  drawFooter(`Everything is back as it was when you opened knob (${count} undone).`);
+};
+
+for (const b of document.querySelectorAll(".mockbar button")) {
+  b.onclick = () => {
+    document.body.dataset.look = b.dataset.look;
+    for (const other of document.querySelectorAll(".mockbar button")) other.setAttribute("aria-pressed", other === b);
+  };
+}
+
+drawNav();
+drawMain();
+drawFooter();
+</script>
+</body>
+</html>

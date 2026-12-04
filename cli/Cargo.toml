@@ -1,0 +1,9 @@
+[package]
+name = "nubless-cli"
+version = "0.1.0"
+edition = "2024"
+description = "Change a monitor's settings from the command line"
+license = "MIT"
+
+[dependencies]
+nubless-core = { path = "../core" }

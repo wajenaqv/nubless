@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Nubless: a serif N in pale ink, and at its foot a dashed brass ring
+       where a nub would sit (design F in docs/ideas/icon-mockup.html).
+       The N is drawn as shapes, not text, so it needs no font. -->
+  <rect width="512" height="512" rx="96" fill="#18201d"/>
+  <g fill="#e8ece4">
+    <!-- serifs: top left, top right, bottom left -->
+    <rect x="62" y="112" width="104" height="16"/>
+    <rect x="282" y="112" width="104" height="16"/>
+    <rect x="62" y="364" width="104" height="16"/>
+    <!-- thin left stem, thin right stem -->
+    <rect x="102" y="112" width="24" height="268"/>
+    <rect x="322" y="112" width="24" height="280"/>
+    <!-- the thick diagonal, ending in a point at the right stem's foot -->
+    <polygon points="98,112 166,112 346,392 322,392 278,330"/>
+  </g>
+  <circle cx="426" cy="362" r="30" fill="none" stroke="#d9b65c" stroke-width="18" stroke-dasharray="15.7 15.7"/>
+</svg>

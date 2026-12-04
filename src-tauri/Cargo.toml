@@ -1,0 +1,19 @@
+[package]
+name = "nubless"
+version = "0.1.0"
+description = "Change a monitor's settings from the desktop, for when its buttons are broken"
+authors = ["Mohammad Wajih"]
+license = "MIT"
+edition = "2024"
+
+[lib]
+# not "nubless": on Windows the library's name must differ from the program's
+name = "nubless_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+nubless-core = { path = "../core" }

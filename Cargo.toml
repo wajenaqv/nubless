@@ -1,0 +1,11 @@
+# Three small crates:
+#   core       finding monitors and changing their settings (no dependencies)
+#   cli        nubless-cli.exe, the command line
+#   src-tauri  nubless.exe, the app window
+[workspace]
+members = ["core", "cli", "src-tauri"]
+resolver = "3"
+
+[profile.release]
+opt-level = "s"
+strip = true
